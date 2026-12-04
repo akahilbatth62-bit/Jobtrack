@@ -17,8 +17,9 @@ it is written the way it is.
 8. [The front end](#8-the-front-end)
 9. [How the tests work](#9-how-the-tests-work)
 10. [Linting and CI](#10-linting-and-ci)
-11. [Exercises to practise](#11-exercises-to-practise)
-12. [10 interview questions with answers](#12-10-interview-questions-with-answers)
+11. [Deployment on Render](#11-deployment-on-render)
+12. [Exercises to practise](#12-exercises-to-practise)
+13. [10 interview questions with answers](#13-10-interview-questions-with-answers)
 
 ---
 
@@ -233,7 +234,9 @@ themselves; they throw an `HttpError` and let the error handler do it.
 | Path | Job |
 | ---- | --- |
 | `tests/` | Automated tests (see section 9). |
-| `scripts/seed.js` | Deletes all data and inserts 15 sample applications (`npm run seed`). |
+| `src/db/seed.js` | The 15 sample applications, `seedDemoData()` (replace everything) and `seedIfEmpty()` (used on startup on Render). |
+| `scripts/seed.js` | Tiny script behind `npm run seed`: calls `seedDemoData()`. |
+| `render.yaml` | Tells Render how to build and run the app (see section 11). |
 | `data/` | Where the SQLite file lives (ignored by Git, so your data is never committed). |
 | `package.json` | Project name, dependencies and **npm scripts** (`start`, `dev`, `test`, `lint`, `seed`). |
 | `package-lock.json` | Exact versions of every installed package, so every machine installs the same thing. |
@@ -349,7 +352,7 @@ Things worth noticing:
   (Wishlist items) at the bottom, whichever direction you sort.
 - **Indexes** on `status`, `date_applied` and `follow_up_date` make filtering
   and sorting fast once there are many rows.
-- **Transactions** in the seed script make inserting 15 rows all-or-nothing
+- **Transactions** in `seedDemoData()` make inserting 15 rows all-or-nothing
   (and faster).
 
 Why a **repository**? If you later move to PostgreSQL, only this file changes.
@@ -492,7 +495,53 @@ red ❌ on a commit means something broke, before anyone has to find it by hand.
 
 ---
 
-## 11. Exercises to practise
+## 11. Deployment on Render
+
+**Deploying** means running the app on a computer on the internet instead of
+your laptop. Render is a hosting platform with a free plan. The step-by-step
+clicks are in [DEPLOYMENT.md](DEPLOYMENT.md). This section explains the ideas.
+
+**One service does everything.** Because Express serves the front-end files
+with `express.static('public')` *and* answers `/api/...`, a single process is
+the whole app. There is no front-end build step (no React/Vite), so "building"
+is just `npm ci`.
+
+**`render.yaml` is "infrastructure as code".** Instead of clicking settings in
+a dashboard (and forgetting them), the build command, start command, health
+check and environment variables live in a file in the repository, reviewed
+and versioned like code.
+
+**Environment variables configure the app per environment.** The same code
+runs locally, in CI and on Render; only the environment differs:
+
+| Variable | Locally | On Render | Read in |
+| -------- | ------- | --------- | ------- |
+| `PORT` | not set → 3000 | set by Render (10000) | `src/config.js` |
+| `HOST` | not set → Node's default | `0.0.0.0` | `src/config.js` |
+| `NODE_ENV` | not set | `production` | npm, Express |
+| `SEED_DEMO_DATA` | not set → off | `true` | `src/server.js` |
+
+A server that hard-codes `app.listen(3000)` often fails on hosting platforms,
+because the platform decides the port and only forwards traffic to that one.
+
+**The free disk is ephemeral.** Free Render services lose their files on every
+restart or deploy, and they "sleep" (stop) after ~15 minutes without visitors.
+So the SQLite file starts empty again. `seedIfEmpty()` runs on startup and
+inserts the demo data only when the table is empty, so a demo is always
+populated but real data (e.g. on a persistent disk) is never overwritten.
+There is a test for exactly that rule in `tests/seed.test.js`.
+
+**Health checks.** Render calls `GET /api/health` after starting the app. If it
+does not answer `200`, Render keeps the previous version running instead of
+switching visitors to a broken one.
+
+**Production installs skip dev tools.** With `NODE_ENV=production`, `npm ci`
+does not install `devDependencies` (Jest, ESLint, Supertest): they are only
+needed to develop and test, not to run the app.
+
+---
+
+## 12. Exercises to practise
 
 Small changes to cement your understanding (write a test first for each!):
 
@@ -505,7 +554,7 @@ Small changes to cement your understanding (write a test first for each!):
 
 ---
 
-## 12. 10 interview questions with answers
+## 13. 10 interview questions with answers
 
 **1. Walk me through what happens when a user adds an application.**
 
@@ -598,4 +647,14 @@ size is limited and the `X-Powered-By` header is disabled.
 
 Authentication so each user has their own data, pagination for large lists,
 Playwright end-to-end tests for the UI, an OpenAPI spec, a status history per
-application, and deploying it with Docker.
+application, and a persistent database for the hosted version (a Render disk
+or PostgreSQL), since the free tier resets its data.
+
+**Bonus: how is it deployed?**
+
+As one Render web service defined in `render.yaml`: `npm ci` to build,
+`npm start` to run, a health check on `/api/health`, and `PORT` taken from the
+environment. The free tier has no persistent disk, so on startup the server
+seeds demo data when the SQLite database is empty. That gives visitors a
+realistic demo without paying for a database, and it never overwrites data
+that already exists.
