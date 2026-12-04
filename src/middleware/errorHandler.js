@@ -4,7 +4,6 @@ const HttpError = require('../utils/HttpError');
 // (err, req, res, next). Any error thrown in a route — or passed to next(err) —
 // ends up here, so every error response in the app has the same JSON shape:
 //   { "error": { "message": "...", "details": [...] } }
-// eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, _next) {
   // Invalid JSON in the request body (thrown by express.json()).
   if (err.type === 'entity.parse.failed') {
