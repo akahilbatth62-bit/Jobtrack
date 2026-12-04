@@ -116,9 +116,10 @@ cd Jobtrack
 npm install
 ```
 
-> `better-sqlite3` ships pre-built binaries for Windows, so no compiler is needed.
-> If `npm install` ever fails with a `node-gyp` error, you are probably on an
-> unsupported Node version: install the current LTS and try again.
+> `npm install` downloads a pre-built `better-sqlite3` binary for Windows, so no
+> C++ compiler or Visual Studio is needed. If it ever fails with a `node-gyp`
+> error, the download was probably blocked (VPN/proxy) or your Node version is
+> not supported: use Node 22, 24 or 26 and try again.
 
 ### 3. Add sample data (optional) and start the app
 
