@@ -1,0 +1,34 @@
+{
+  "name": "jobtrack",
+  "version": "1.0.0",
+  "description": "A full-stack job application tracker built with Node.js, Express, SQLite and vanilla JavaScript.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "jest --runInBand",
+    "lint": "eslint .",
+    "seed": "node scripts/seed.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "express",
+    "sqlite",
+    "job-tracker",
+    "portfolio"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2"
+  }
+}
