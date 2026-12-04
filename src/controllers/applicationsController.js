@@ -118,7 +118,7 @@ function exportCsv(req, res) {
   const applications = repo.findAll(parseListQuery(req.query));
   // The byte-order mark (BOM, U+FEFF) tells Excel the file is UTF-8, so accented
   // characters (e.g. "Zürich") display correctly when the CSV is opened on Windows.
-  const csv = '﻿' + toCsv(applications, CSV_COLUMNS);
+  const csv = '\uFEFF' + toCsv(applications, CSV_COLUMNS);
 
   res.set('Content-Type', 'text/csv; charset=utf-8');
   // "attachment" makes the browser download the file instead of displaying it.
