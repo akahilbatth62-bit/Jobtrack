@@ -40,7 +40,8 @@ module.exports = [
   {
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-      eqeqeq: ['error', 'always'],
+      // Always use === ... except `x == null`, a common idiom meaning "null or undefined".
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
       'prefer-const': 'error',
       'no-var': 'error',
     },
