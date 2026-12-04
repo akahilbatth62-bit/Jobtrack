@@ -1,0 +1,28 @@
+# Render "Blueprint": describes how Render should build and run JobTrack.
+# Render reads this file when you create a Blueprint from the repository.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web               # a public website / API
+    name: jobtrack          # becomes part of the URL: https://jobtrack-xxxx.onrender.com
+    runtime: node           # Render's built-in Node.js environment (no Docker needed)
+    plan: free
+    branch: main            # deploy what is on main...
+    autoDeploy: true        # ...every time main changes
+    # The front end is plain HTML/CSS/JS served by Express, so there is no
+    # separate front-end build: installing dependencies is the whole build.
+    buildCommand: npm ci
+    startCommand: npm start
+    # Render calls this URL to check the app started correctly before
+    # sending it traffic (and to restart it if it stops responding).
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION   # matches .nvmrc and package.json "engines"
+        value: "22"
+      - key: NODE_ENV       # production mode; also makes "npm ci" skip test/lint tools
+        value: production
+      - key: HOST           # listen on all interfaces so Render's router can reach the app
+        value: 0.0.0.0
+      - key: SEED_DEMO_DATA # the free disk is wiped on restart: add demo data when empty
+        value: "true"
+      # PORT is NOT set here on purpose: Render sets it automatically (10000)
+      # and the app reads it in src/config.js.

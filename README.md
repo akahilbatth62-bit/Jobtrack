@@ -8,8 +8,13 @@ see your response rate at a glance, and never miss a follow-up.
 
 It is built with **Node.js, Express and SQLite** on the back end and plain
 **HTML, CSS and JavaScript** (no framework) on the front end, and has a
-**Jest + Supertest** test suite of 85 API and unit tests that runs on every push
+**Jest + Supertest** test suite of 90 API and unit tests that runs on every push
 via GitHub Actions.
+
+**Live demo:** _add your Render URL here after deploying, e.g. `https://jobtrack-xxxx.onrender.com`_
+(free tier: the first visit may take ~1 minute to wake up, and demo data resets on restart).
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/akahilbatth62-bit/Jobtrack)
 
 > New to the codebase or re-learning web development? Read **[LEARNING.md](LEARNING.md)**:
 > a step-by-step walkthrough of how everything works, plus interview questions.
@@ -41,7 +46,7 @@ via GitHub Actions.
 - **CSV export** of the current (filtered) list, Excel-friendly, with protection
   against CSV formula injection.
 - **Seed script** with 15 realistic sample applications.
-- **Quality tooling**: centralized error handling, ESLint, 85 automated tests
+- **Quality tooling**: centralized error handling, ESLint, 90 automated tests
   (~96% coverage), and CI on Linux + Windows.
 
 ## Tech stack
@@ -75,7 +80,8 @@ Jobtrack/
 │   ├── css/styles.css
 │   └── js/ (app.js, api.js, utils.js)
 ├── tests/                   # Jest + Supertest tests
-├── scripts/seed.js          # Sample data
+├── scripts/seed.js          # npm run seed (data lives in src/db/seed.js)
+├── render.yaml              # Render deployment Blueprint
 ├── docs/screenshots/
 └── .github/workflows/ci.yml
 ```
@@ -153,9 +159,25 @@ Delete it to start from scratch.
 | --------- | ------------------ | ------- |
 | `PORT`    | `3000`             | Port the server listens on |
 | `DB_PATH` | `data/jobtrack.db` | SQLite file location (tests use an in-memory DB) |
+| `HOST`    | Node's default     | Network interface to listen on (`0.0.0.0` on Render) |
+| `SEED_DEMO_DATA` | `false`     | `true` = add the 15 demo applications on startup **if the database is empty** |
 
 To use another port in PowerShell: `$env:PORT=4000; npm start`
 (Command Prompt: `set PORT=4000 && npm start`).
+
+---
+
+## Deploying to Render (free)
+
+JobTrack deploys as a **single Render web service**: Express serves both the API
+and the front end, and there is no front-end build step. `render.yaml` holds the whole setup:
+
+- `npm ci` to build, `npm start` to run, health check on `/api/health`;
+- `PORT` is provided by Render and read from the environment;
+- SQLite lives on the service's own disk. The free tier wipes that disk on
+  restart, so `SEED_DEMO_DATA=true` re-adds the demo data whenever the database is empty.
+
+Step-by-step instructions for beginners: **[DEPLOYMENT.md](DEPLOYMENT.md)**.
 
 ---
 
@@ -270,7 +292,7 @@ npm test
 npm run test:coverage
 ```
 
-The suite has **85 tests** in `tests/`:
+The suite has **90 tests** in `tests/`:
 
 | File | What it covers |
 | ---- | -------------- |
@@ -279,6 +301,7 @@ The suite has **85 tests** in `tests/`:
 | `applications.update-delete.test.js` | PUT vs PATCH semantics, salary range against stored data, 404s, delete twice |
 | `stats.test.js` | Empty DB, counts per status, response-rate maths and rounding, 7-day window boundaries, overdue |
 | `export.test.js` | CSV headers, quoting, formula-injection protection, filters |
+| `seed.test.js` | Demo data is valid, fills the dashboard, and auto-seed never overwrites data |
 | `errors.test.js` | Malformed JSON, body too large, unknown routes, health check, headers |
 | `unit/utils.test.js` | Date and CSV helpers in isolation |
 
@@ -296,7 +319,7 @@ Tests run against an **in-memory SQLite database**, so they never touch your rea
 - CSV import.
 - End-to-end UI tests with Playwright.
 - OpenAPI (Swagger) documentation generated from the routes.
-- Docker image and one-click deployment.
+- Persistent hosted database (Render disk or PostgreSQL) for real use online.
 - Charts (applications per week, funnel by status).
 
 ## License
